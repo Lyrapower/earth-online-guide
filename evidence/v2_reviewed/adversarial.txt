@@ -1,0 +1,3 @@
+PASS saved API key never mirrored into cookie or static requests
+PASS foreign-origin bridge: 4 reads, real content, replay/write/malformed/forged-quote rejection
+PASS no browser page errors

@@ -1,3 +1,4 @@
+import { validateData } from "./runtime/actions.js";
 // The read actions over the texts. The page (site-actions.js) and the action bridge
 // (bridge/bridge-actions.js) register the same definitions, so the network's
 // instructions fit both. Every read returns only what the public page shows.
@@ -36,7 +37,7 @@ export class EOReads {
       const tr = d.english_translation && d.english_translation !== "—" ? d.english_translation : null;
       books.push({ book: b, title_zh: d.book, title_en: d.book_en, chapters: d.sections.length, english_translation: tr, link: EOText.link(b, 0).replace(/\/1$/, "") });
     }
-    return { ok: true, books, note: "Original texts collated against the Sibu Congkan and Siku editions, released as CC0. English translations are public domain." };
+    return { ok: true, books, note: "Text and translator labels are inherited from the supplied reader. Edition, collation and licensing claims have not been independently authenticated in this review." };
   }
 
   static findPassagesAction() {
@@ -59,6 +60,7 @@ export class EOReads {
   }
 
   static async findPassages(args) {
+    validateData(EOReads.findPassagesAction().inputSchema, args);
     const max = args.max || 6;
     const books = args.book ? [args.book] : EOText.BOOK_IDS;
     const hits = [];
@@ -80,6 +82,7 @@ export class EOReads {
       results.push({
         book: h.b, book_title: d.book, chapter: h.p.ci + 1, chapter_title: EOText.chapterLabel(d, h.p.ci),
         paragraph: h.p.pi + 1, match: h.match,
+        truncated: text.length > MAX_PASSAGE,
         text: text.length > MAX_PASSAGE ? text.slice(0, MAX_PASSAGE) + "…" : text,
         link: EOText.link(h.b, h.p.ci),
       });
@@ -106,6 +109,7 @@ export class EOReads {
   }
 
   static async getChapter(args) {
+    validateData(EOReads.getChapterAction().inputSchema, args);
     const d = await EOText.book(args.book);
     const ci = args.chapter - 1;
     if (ci < 0 || ci >= d.sections.length) {
@@ -116,13 +120,13 @@ export class EOReads {
     let truncated = false;
     const zh = [];
     for (const p of c.zh) {
-      if (used + p.length > MAX_TEXT) { truncated = true; break; }
+      if (used + p.length > MAX_TEXT) { zh.push(p.slice(0, MAX_TEXT - used)); used = MAX_TEXT; truncated = true; break; }
       zh.push(p);
       used += p.length;
     }
     const en = [];
     for (const p of c.en || []) {
-      if (used + p.length > MAX_TEXT * 2) { truncated = true; break; }
+      if (used + p.length > MAX_TEXT * 2) { en.push(p.slice(0, MAX_TEXT * 2 - used)); truncated = true; break; }
       en.push(p);
       used += p.length;
     }
@@ -138,7 +142,7 @@ export class EOReads {
   static verifyQuoteAction() {
     return {
       name: "verify_quote",
-      description: "Check that a quotation really appears in the original text, character for character (punctuation and an ellipsis … between parts are allowed). Returns where it is, with a link, or found false. Call it for every quotation before you show it; never show a quotation that is not found. Changes nothing.",
+      description: "Check that a quotation really appears in the original text, using punctuation-normalized ordered fragments (ellipsis … may separate fragments). Returns where it is, with a link, or found false. Call it for every quotation before you show it; never show a quotation that is not found. Changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -154,14 +158,15 @@ export class EOReads {
   }
 
   static async verifyQuote(args) {
+    validateData(EOReads.verifyQuoteAction().inputSchema, args);
     if (EOText.norm(args.quote).length < 4) {
       return { ok: false, reason: "A quotation needs at least four Chinese characters to check.", field: "quote" };
     }
     for (const b of args.book ? [args.book] : EOText.BOOK_IDS) {
-      const hit = await EOText.findQuote(b, args.quote);
+      const hit = await EOText.findVerifiedQuote(b, args.quote);
       if (hit) {
         const d = await EOText.book(b);
-        return { ok: true, found: true, book: b, book_title: d.book, chapter: hit.ci + 1, chapter_title: EOText.chapterLabel(d, hit.ci), paragraph: hit.pi + 1, link: EOText.link(b, hit.ci) };
+        return { ok: true, found: true, match_mode: "normalized_ordered_fragments", source_excerpt: d.sections[hit.ci].zh[hit.pi].slice(0, 6000), excerpt_truncated: d.sections[hit.ci].zh[hit.pi].length > 6000, book: b, book_title: d.book, chapter: hit.ci + 1, chapter_title: EOText.chapterLabel(d, hit.ci), paragraph: hit.pi + 1, link: EOText.link(b, hit.ci) };
       }
     }
     return { ok: true, found: false, note: "Not in the original text on this site. Do not present it as a quotation." };

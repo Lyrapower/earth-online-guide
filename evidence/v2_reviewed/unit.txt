@@ -1,0 +1,23 @@
+✔ list_books lists the seven books with real chapter counts (29.662747ms)
+✔ find_passages returns the exact paragraph first, with a chapter link (200.551139ms)
+✔ find_passages with no match says so instead of inventing (0.378169ms)
+✔ verify_quote: real quote with ellipsis found, invented quote not found, too short refused (16.966703ms)
+✔ get_chapter returns text and the translator; refuses a chapter that does not exist (1.432166ms)
+✔ long chapters are cut and marked truncated (1.660921ms)
+✔ bridge shares only the four reads, to every site, and no write (1.706209ms)
+✔ manifest agentTools match the page's registered actions; no irreversible action (8.016298ms)
+✔ network: one front agent, grounding and quote rules present, no TODO left (2.272641ms)
+✔ quote verification retains a forged one-character tail (12.919119ms)
+✔ direct exported actions cannot bypass schema validation (1.302481ms)
+✔ truthy string approval does not execute (1.438205ms)
+✔ confirmation mutation cannot change executed arguments or handler (0.733094ms)
+✔ forged executor and invalid plan are rejected before confirmation (0.53806ms)
+✔ no implicit artifact model fallback remains executable (22.078789ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.522198

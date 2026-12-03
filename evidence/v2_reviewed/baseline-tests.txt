@@ -1,0 +1,143 @@
+✖ list_books lists the seven books with real chapter counts (4.567125ms)
+✖ find_passages returns the exact paragraph first, with a chapter link (2.968738ms)
+✖ find_passages with no match says so instead of inventing (0.912313ms)
+✖ verify_quote: real quote with ellipsis found, invented quote not found, too short refused (1.141829ms)
+✖ get_chapter returns text and the translator; refuses a chapter that does not exist (0.879123ms)
+✖ long chapters are cut and marked truncated (0.749848ms)
+✔ bridge shares only the four reads, to every site, and no write (2.044517ms)
+✖ manifest agentTools match the page's registered actions; no irreversible action (3.712709ms)
+✔ network: one front agent, grounding and quote rules present, no TODO left (1.525857ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 2
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.872824
+
+✖ failing tests:
+
+test at tests/actions.test.mjs:12:1
+✖ list_books lists the seven books with real chapter counts (4.567125ms)
+  Error: ENOENT: no such file or directory, open '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+      at async open (node:internal/fs/promises:1345:25)
+      at async readFile (node:internal/fs/promises:2003:14)
+      at async EOText.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:10:42)
+      at async EOText.book (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:36:53)
+      at async EOReads.listBooks (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-reads.js:35:17)
+      at async TestContext.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:13:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+  }
+
+test at tests/actions.test.mjs:21:1
+✖ find_passages returns the exact paragraph first, with a chapter link (2.968738ms)
+  Error: ENOENT: no such file or directory, open '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+      at async open (node:internal/fs/promises:1345:25)
+      at async readFile (node:internal/fs/promises:2003:14)
+      at async EOText.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:10:42)
+      at async EOText.book (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:36:53)
+      at async EOText.idx (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:49:18)
+      at async EOText.search (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:82:15)
+      at async EOReads.findPassages (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-reads.js:66:23)
+      at async TestContext.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:22:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+  }
+
+test at tests/actions.test.mjs:30:1
+✖ find_passages with no match says so instead of inventing (0.912313ms)
+  Error: ENOENT: no such file or directory, open '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+      at async open (node:internal/fs/promises:1345:25)
+      at async readFile (node:internal/fs/promises:2003:14)
+      at async EOText.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:10:42)
+      at async EOText.book (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:36:53)
+      at async EOText.idx (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:49:18)
+      at async EOText.search (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:82:15)
+      at async EOReads.findPassages (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-reads.js:66:23)
+      at async TestContext.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:31:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+  }
+
+test at tests/actions.test.mjs:36:1
+✖ verify_quote: real quote with ellipsis found, invented quote not found, too short refused (1.141829ms)
+  Error: ENOENT: no such file or directory, open '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+      at async open (node:internal/fs/promises:1345:25)
+      at async readFile (node:internal/fs/promises:2003:14)
+      at async EOText.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:10:42)
+      at async EOText.book (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:36:53)
+      at async EOText.idx (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:49:18)
+      at async EOText.findQuote (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:60:15)
+      at async EOReads.verifyQuote (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-reads.js:161:19)
+      at async TestContext.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:37:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+  }
+
+test at tests/actions.test.mjs:46:1
+✖ get_chapter returns text and the translator; refuses a chapter that does not exist (0.879123ms)
+  Error: ENOENT: no such file or directory, open '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+      at async open (node:internal/fs/promises:1345:25)
+      at async readFile (node:internal/fs/promises:2003:14)
+      at async EOText.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:10:42)
+      at async EOText.book (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:36:53)
+      at async EOReads.getChapter (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-reads.js:109:15)
+      at async TestContext.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:47:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/ddj.json'
+  }
+
+test at tests/actions.test.mjs:59:1
+✖ long chapters are cut and marked truncated (0.749848ms)
+  Error: ENOENT: no such file or directory, open '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/nj.json'
+      at async open (node:internal/fs/promises:1345:25)
+      at async readFile (node:internal/fs/promises:2003:14)
+      at async EOText.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:10:42)
+      at async EOText.book (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:36:53)
+      at async TestContext.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:61:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/nj.json'
+  }
+
+test at tests/actions.test.mjs:80:1
+✖ manifest agentTools match the page's registered actions; no irreversible action (3.712709ms)
+  Error: ENOENT: no such file or directory, open '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/zz.json'
+      at async open (node:internal/fs/promises:1345:25)
+      at async readFile (node:internal/fs/promises:2003:14)
+      at async EOText.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:10:42)
+      at async EOText.book (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/eo-text.js:36:53)
+      at async Object.openChapter [as execute] (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/site-actions.js:39:15)
+      at async TestContext.<anonymous> (file:///workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/tests/actions.test.mjs:89:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/workspace/scratch/c6e0fd342efd/earth_review/earth-online-guide-agentic/data/zz.json'
+  }

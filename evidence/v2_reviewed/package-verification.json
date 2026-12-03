@@ -1,0 +1,23 @@
+{
+  "zip_crc": "ok",
+  "fresh_extraction_full_verify": true,
+  "data_rebuild_identical": true,
+  "results": [
+    {
+      "test": "unit",
+      "returncode": 0
+    },
+    {
+      "test": "parity",
+      "returncode": 0
+    },
+    {
+      "test": "e2e",
+      "returncode": 0
+    },
+    {
+      "test": "adversarial",
+      "returncode": 0
+    }
+  ]
+}

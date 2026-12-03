@@ -1,3 +1,4 @@
+import { validateData } from "./runtime/actions.js";
 // Registers this website's operations with the agent runtime.
 // agent-manifest.json loads this module through "actions.module". Only the names in
 // "actions.agentTools" become model tools, called website_<name>.
@@ -36,6 +37,7 @@ class SiteActions {
   }
 
   static async openChapter(args) {
+    validateData(SiteActions.openChapterAction().inputSchema, args);
     const d = await EOText.book(args.book);
     if (args.chapter > d.sections.length) {
       return { ok: false, reason: `${d.book} has ${d.sections.length} chapters on this site.`, field: "chapter" };

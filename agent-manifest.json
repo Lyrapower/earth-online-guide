@@ -5,7 +5,7 @@
       "name": "earth_online_guide",
       "front_man": "earth_online_guide_assistant",
       "hocon": "./earth_online_guide.network.json",
-      "description": "Ask seven Chinese classics and get answers built from the original text, with every quotation checked and a link to the chapter.",
+      "description": "Ask seven Chinese classics and get answers built from the original text, with quotation-checking tools and links to the chapters.",
       "tags": [
         "agentified-website",
         "chinese-classics",

@@ -1,0 +1,18 @@
+[
+  {
+    "test": "unit",
+    "returncode": 0
+  },
+  {
+    "test": "parity",
+    "returncode": 0
+  },
+  {
+    "test": "e2e",
+    "returncode": 0
+  },
+  {
+    "test": "adversarial",
+    "returncode": 0
+  }
+]

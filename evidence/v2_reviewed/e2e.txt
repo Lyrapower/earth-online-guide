@@ -1,0 +1,17 @@
+PASS reader still renders a chapter (庄子 · 逍遥游)
+PASS assistant boots with the saved profile: Assistant connected to this page.
+PASS model cannot navigate before user confirmation
+PASS router called 5 times (expected 5)
+PASS model sees the five website_* tools: website_find_passages,website_get_chapter,website_list_books,website_open_chapter,website_verify_quote
+PASS find_passages returned 道德经 第八章 with the real text
+PASS verify_quote found the quotation
+PASS get_chapter returned Legge's English for chapter 8
+PASS open_chapter returned ok with the chapter link
+PASS page navigated to 道德经 第八章: http://127.0.0.1:49925/#/b/ddj/8
+PASS reader shows the opened chapter
+PASS final answer shown in the chat
+PASS key sent only to the chosen router's origin: https://api.otari.ai/api/v1/models https://api.otari.ai/api/v1/chat/completions
+PASS declining unsolicited model navigation leaves chapter unchanged
+PASS cancelled receipt is returned to the model
+PASS no page errors
+ALL PASS

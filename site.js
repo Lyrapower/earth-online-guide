@@ -14,7 +14,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "问我七本书里的任何问题：我会从原文里找出段落、逐字核对引文、附上章节链接，有英译的也一并给出。Ask in English too.";
+  static GREETING = "问我七本书里的任何问题：我会从原文里找出段落、提供引文核对工具、附上章节链接，有英译的也一并给出。Ask in English too.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

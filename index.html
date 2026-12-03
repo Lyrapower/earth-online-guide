@@ -778,7 +778,8 @@ function sceneState(b, ci) { if (b == 'yi') { const c = DATA.yi[ci]; return c.hx
 
 /* ───── Claude (sample capability) ───── */
 let sampleP = null;
-function getSample() { if (!sampleP) sampleP = (async () => { try { if (!window.claude || typeof window.claude.use != 'function') return null; return await window.claude.use('sample'); } catch (e) { return null; } })(); return sampleP; }
+function getSample() { return Promise.resolve(null); } // All AI uses the explicit BYOK assistant; no artifact-provider fallback.
+
 let aborter = null; function newAbort() { if (aborter) aborter.abort(); aborter = new AbortController(); return aborter.signal; }
 function errText(e) { const c = e && e.code; return c == 'rate_limited' ? L('请求太频繁了，稍等一会儿再问。', 'Too many requests — wait a moment.') : c == 'not_granted' || c == 'sampling_disabled' || c == 'not_declared' ? L('这个页面没有获得向 Claude 提问的许可，问答不可用。下面是按你的问题在原文里搜到的段落。', 'This page is not allowed to ask Claude. Passages matching your question are listed below.') : c == 'aborted' || (e && e.name == 'AbortError') ? L('已停止。', 'Stopped.') : L('没有问成：', 'The question failed: ') + ((e && e.message) || e); }
 

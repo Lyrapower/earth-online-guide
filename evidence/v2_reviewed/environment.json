@@ -1,0 +1,9 @@
+{
+  "node": "v24.22.3",
+  "python": "Python 3.12.16",
+  "playwright": "1.62.1",
+  "browser": "Chromium 143.0.7499.0",
+  "binary_distribution": "@sparticuz/chromium@143.0.4",
+  "input_zip_sha256": "1406d7072eb897f58c4b27bfc0d970cc11f6ad37be2c45c96965dd321b697050",
+  "provider": "scripted/intercepted; no real keys or live inference"
+}

@@ -77,6 +77,23 @@ export class EOText {
     return null;
   }
 
+  // Verification must retain one-character fragments that the legacy locator drops.
+  static async findVerifiedQuote(b, q) {
+    const parts = q.split(/…+|\.{3,}|⋯+/).map(EOText.norm);
+    if (parts.some(p => !p.length) || parts.join("").length < 4) return null;
+    const I = await EOText.idx(b);
+    for (let ci = 0; ci < I.chap.length; ci++) {
+      let pos = 0, ok = true;
+      for (const part of parts) {
+        const k = I.chap[ci].indexOf(part, pos);
+        if (k < 0) { ok = false; break; }
+        pos = k + part.length;
+      }
+      if (ok) return {ci, pi: I.paras.find(p => p.ci === ci && p.n.includes(parts[0]))?.pi || 0, start: 0};
+    }
+    return null;
+  }
+
   /** The page's search(): paragraphs that contain the normalised query. */
   static async search(b, q, max) {
     const I = await EOText.idx(b);

@@ -1,0 +1,45 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {EOText} from '../eo-text.js';
+import {EOReads} from '../eo-reads.js';
+import {ActionRegistry} from '../runtime/actions.js';
+import {registerActions} from '../site-actions.js';
+EOText.setLoader(async b=>JSON.parse(await readFile(new URL(`../data/${b}.json`,import.meta.url),'utf8')));
+test('quote verification retains a forged one-character tail',async()=>{
+ assert.equal((await EOReads.verifyQuote({book:'ddj',quote:'上善若水…龘'})).found,false);
+ assert.equal((await EOReads.verifyQuote({book:'ddj',quote:'上善若水…水'})).found,true);
+ assert.equal((await EOReads.verifyQuote({book:'ddj',quote:'上善若水…'})).found,false);
+});
+test('direct exported actions cannot bypass schema validation',async()=>{
+ for(const args of [null,{}, {book:'ddj',chapter:NaN},{book:'ddj',chapter:1.5},{book:'ddj',chapter:0},{book:'../secret',chapter:1}]) {
+  await assert.rejects(()=>EOReads.getChapter(args));
+ }
+ for(const args of [{query:'x'.repeat(201)},{query:'道',max:-1},{query:'道',surprise:true}]) await assert.rejects(()=>EOReads.findPassages(args));
+ const defs=[];registerActions({register:d=>defs.push(d)});
+ globalThis.location={hash:'#/'};
+ await assert.rejects(()=>defs.find(d=>d.name==='open_chapter').execute({book:'ddj',chapter:0}));
+ assert.equal(location.hash,'#/');
+});
+function fixture(){
+ const registry=new ActionRegistry(), calls=[];
+ const ref=registry.register({base:'https://reader.test',network:'books'},{name:'navigate',description:'navigate',effect:'write',inputSchema:{type:'object',properties:{chapter:{type:'integer',minimum:1}},required:['chapter'],additionalProperties:false},execute:async args=>{calls.push(args.chapter);return {ok:true}}});
+ return {registry,calls,plan:registry.prepare({kind:'action',action:ref,arguments:{chapter:8}})};
+}
+test('truthy string approval does not execute',async()=>{
+ const {registry,calls,plan}=fixture();assert.equal(await registry.execute(plan,async()=> 'false','x'),null);assert.deepEqual(calls,[]);
+});
+test('confirmation mutation cannot change executed arguments or handler',async()=>{
+ const {registry,calls,plan}=fixture();
+ await registry.execute(plan,async()=>{plan[0].args.chapter=99;plan[0].entry.execute=async()=>{throw Error('shadow')};return true},'x');
+ assert.deepEqual(calls,[8]);
+});
+test('forged executor and invalid plan are rejected before confirmation',async()=>{
+ const {registry,plan}=fixture();
+ await assert.rejects(()=>registry.execute([{...plan[0],entry:{...plan[0].entry}}],async()=>true,'x'),/Unregistered/);
+ plan[0].args.chapter=0;await assert.rejects(()=>registry.execute(plan,async()=>true,'x'));
+});
+test('no implicit artifact model fallback remains executable',async()=>{
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ assert.ok(!html.includes("window.claude.use("));
+});

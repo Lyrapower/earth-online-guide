@@ -20,7 +20,7 @@ const text = (t) => sse([{ model: "scripted", choices: [{ delta: { content: t } 
 (async () => {
   const fails = [];
   const ok = (cond, msg) => { console.log((cond ? "PASS " : "FAIL ") + msg); if (!cond) fails.push(msg); };
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -41,6 +41,8 @@ const text = (t) => sse([{ model: "scripted", choices: [{ delta: { content: t } 
     () => toolCall("c3", "website_get_chapter", { book: "ddj", chapter: 8 }),
     () => toolCall("c4", "website_open_chapter", { book: "ddj", chapter: 8 }),
     () => text("上善若水。水善利万物而不争——《道德经》第八章。[打开](#/b/ddj/8)"),
+    () => toolCall("c6", "website_open_chapter", { book: "ddj", chapter: 1 }),
+    () => text("Navigation cancelled."),
   ];
   await page.route(ROUTER, async (route) => {
     const body = JSON.parse(route.request().postData());
@@ -57,9 +59,11 @@ const text = (t) => sse([{ model: "scripted", choices: [{ delta: { content: t } 
   await page.waitForSelector("#ns-input", { timeout: 15000 });
   const status = await page.textContent("#assistant-status");
   ok(/connected/i.test(status), "assistant boots with the saved profile: " + status.trim());
-  const tools = await page.evaluate(() => null);
   await page.fill("#ns-input", "上善若水后面是什么？");
   await page.click("#ns-send");
+  await page.getByRole('button', {name: 'Confirm actions', exact: true}).waitFor({timeout: 30000});
+  ok(/#\/b\/zz\/1$/.test(page.url()), 'model cannot navigate before user confirmation');
+  await page.getByRole('button', {name: 'Confirm actions', exact: true}).click();
   await page.waitForFunction(() => /第八章/.test(document.querySelector("#ns-msgs")?.innerText || ""), null, { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(800);
 
@@ -75,6 +79,13 @@ const text = (t) => sse([{ model: "scripted", choices: [{ delta: { content: t } 
   ok(/上善若水/.test(await page.textContent("#view")), "reader shows the opened chapter");
   ok(/第八章/.test(await page.textContent("#ns-msgs")), "final answer shown in the chat");
   ok(keySeenAt.size >= 1 && [...keySeenAt].every((u) => u.startsWith("https://api.otari.ai/")), "key sent only to the chosen router's origin: " + [...keySeenAt].join(" "));
+  await page.fill("#ns-input", "继续说说");
+  await page.click("#ns-send");
+  await page.getByRole('button', {name:'Cancel', exact:true}).waitFor({timeout:15000});
+  await page.getByRole('button', {name:'Cancel', exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#ns-msgs')?.innerText.includes('Navigation cancelled.'),null,{timeout:15000});
+  ok(/#\/b\/ddj\/8$/.test(page.url()), 'declining unsolicited model navigation leaves chapter unchanged');
+  ok(/cancelled/.test(toolMsg(6)), 'cancelled receipt is returned to the model');
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ").slice(0, 300) : ""));
   await page.screenshot({ path: process.env.SHOT || "/tmp/eo_agent.png", fullPage: false });
   await browser.close();

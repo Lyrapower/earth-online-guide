@@ -5,7 +5,7 @@
 const { chromium } = require("playwright");
 const BASE = process.argv[2] || "http://127.0.0.1:8093/";
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const page = await browser.newPage();
   await page.goto(BASE, { waitUntil: "load" });
   await page.waitForTimeout(800);
@@ -15,7 +15,7 @@ const BASE = process.argv[2] || "http://127.0.0.1:8093/";
     const queries = ["上善若水", "道", "知己知彼", "逍遥", "天", "同事总抢功怎么办", "失眠", "君子", "北冥有鱼，其名为鲲", "不战而屈人之兵", "黄帝", "乾", "水", "无为", "学而"];
     for (const b of EOText.BOOK_IDS) {
       const d = await EOText.book(b);
-      DATA[b].forEach((c, ci) => { if (JSON.stringify(c.zh) !== JSON.stringify(d.sections[ci].zh)) out.dataMismatch.push(`${b}:${ci}`); });
+      DATA[b].forEach((c, ci) => { if (JSON.stringify(c.zh) !== JSON.stringify(d.sections[ci].zh) || JSON.stringify(c.en || []) !== JSON.stringify(d.sections[ci].en || []) || c.t !== d.sections[ci].title) out.dataMismatch.push(`${b}:${ci}`); });
       if (DATA[b].length !== d.sections.length) out.dataMismatch.push(`${b}:length`);
       for (const q of queries) {
         const a = search(b, q, 60).map((p) => `${p.ci}.${p.pi}`).join(",");

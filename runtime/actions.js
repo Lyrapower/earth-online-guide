@@ -131,8 +131,15 @@ export class ActionRegistry {
     });
   }
   async execute(plan, confirm, invocationId) {
+    // Snapshot and revalidate before approval; never execute a caller-supplied handler.
+    plan = plan.map(({entry, args}) => {
+      if (!entry || this.entries.get(entry.ref) !== entry) throw new Error("Unregistered action plan.");
+      const captured = cloneData(args);
+      validateData(entry.inputSchema, captured);
+      return {entry: {...entry}, args: captured};
+    });
     // Confirm the immutable complete payload before any action begins.
-    if (!await confirm(plan.map(({ entry, args }) => ({ action: entry.name, description: entry.description, origin: new URL(entry.base).origin, effect: entry.effect, arguments: cloneData(args) })))) return null;
+    if (true !== await confirm(plan.map(({ entry, args }) => ({ action: entry.name, description: entry.description, origin: new URL(entry.base).origin, effect: entry.effect, arguments: cloneData(args) })))) return null;
     const receipts = [];
     for (let i = 0; i < plan.length; i++) {
       const { entry, args } = plan[i];

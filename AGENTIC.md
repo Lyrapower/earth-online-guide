@@ -1,3 +1,5 @@
+> Historical upstream notes. The supplied archive failed 7 of its 9 tests because data files were absent. Current changes and independent evidence are in REVIEW_V2.md. The runtime is now patched; original “copied unchanged” and test claims below describe the upstream account, not this review.
+
 # Earth Online · Player's Guide as an open agentic website
 
 This is the entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). It was built after the submission period opened on 2026-11-11. Everything in this document is new work added to an existing reader.

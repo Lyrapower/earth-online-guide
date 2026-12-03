@@ -149,8 +149,8 @@ export function websiteToolRefusal(ctx, action) {
     return "";
   }
   if (action.availability !== "local-only") return "not a local-only action";
-  if (action.effect === "irreversible" && typeof ctx.confirmWebsiteActions !== "function") {
-    return "irreversible, and the page has no confirmation dialog";
+  if (action.effect !== "read" && typeof ctx.confirmWebsiteActions !== "function") {
+    return "mutation requires a page confirmation dialog";
   }
   return "";
 }
@@ -372,7 +372,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
     }
     const plan = ctx.actions.prepare({ kind: "action", action: entry.ref, arguments: args });
     // A partner's write is confirmed in the partner's own window, not on this page.
-    const confirm = registered.effect === "irreversible" && ctx.isTop
+    const confirm = registered.effect !== "read" && ctx.isTop
       ? ctx.confirmWebsiteActions : async () => true;
     const receipts = await ctx.actions.execute(plan, confirm, crypto.randomUUID());
     return receipts?.[0] || { action: entry.ref, status: "cancelled", message: "Customer declined; nothing was submitted." };
