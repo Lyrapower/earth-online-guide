@@ -1,0 +1,12 @@
+Fresh package (HEAD 59adca3, git archive without audio/) extracted to an empty folder; python3 scripts/verify.py, 2026-12-03 sandbox:
+unit 0
+parity 0
+e2e 0
+adversarial 0
+# pass 19
+# fail 0
+ALL PASS
+data mismatches: 0; compared search 105, relevant 105, findQuote 105; differences: 0
+PASS saved API key never mirrored into cookie or static requests
+PASS foreign-origin bridge: 4 reads, real content, replay/write/malformed/forged-quote rejection
+PASS no browser page errors
