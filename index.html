@@ -113,6 +113,19 @@ input,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px so
 .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{appearance:none;border:0;background:none;color:var(--tx2);font:inherit;font-size:13.5px;padding:8px 15px;cursor:pointer}.seg button.on{background:var(--gold);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){.page{animation:none}.rv{transition:none;opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="assistant.css">
+<style>
+#ask-fab{position:fixed;right:18px;bottom:18px;z-index:60;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--gold2);font-family:var(--serif);font-size:15px;letter-spacing:.08em;backdrop-filter:blur(10px);cursor:pointer;box-shadow:var(--shadow)}
+#ask-fab:hover{color:var(--tx)}
+#ask-drawer{position:fixed;right:0;top:0;bottom:0;z-index:70;width:min(560px,100vw);overflow:auto;background:var(--bg2);border-left:1px solid var(--line);box-shadow:var(--shadow);padding:18px 18px 28px}
+#ask-drawer[hidden]{display:none}
+#ask-drawer .assistant{margin-top:0;color:var(--tx);font-family:var(--lat)}
+#ask-drawer h2{font-family:var(--serif);color:var(--gold2);font-weight:400;letter-spacing:.06em}
+#ask-close{float:right;background:none;border:0;color:var(--tx2);font-size:22px;cursor:pointer}
+#ask-drawer .ns-anode,#ask-drawer .ns-widget,#ask-drawer .ns-tbox,#ask-drawer .ns-row pre,.ns-modal-card{background:var(--card);color:var(--tx)}
+#ask-drawer .ns-anode b,#ask-drawer .ns-anode strong{color:var(--gold2)}
+#ask-drawer #agent-app{--ns-font:var(--lat);--ns-bg:var(--bg2);--ns-fg:var(--tx);--ns-primary:#7a5a2e;--ns-accent:#a23a25;--ns-border:var(--line);--ns-panelbg:var(--bg);--ns-msgbg:var(--card);--ns-muted:var(--tx2)}
+</style>
 </head>
 <body data-theme="ink">
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -925,5 +938,30 @@ window.__EOG = { DATA, BOOKS, ST, SC, live, findQuote, search, relevant, routeOf
 window.__EOG.TTS = TTS; window.__EOG.Noise = Noise; ttsInit(); applyPrefs(); initBg(); render(); requestAnimationFrame(frame);
 
 </script>
+<button id="ask-fab" type="button" aria-controls="ask-drawer" aria-expanded="false">问书 · Ask</button>
+<aside id="ask-drawer" hidden>
+<button id="ask-close" type="button" aria-label="Close">×</button>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">问书 · Ask the books</h2>
+  <p>问这七本书里的任何问题。回答取自原文，每句引文都和原文逐字核对过，并附上章节链接；有公版英译的一并给出。Ask in Chinese or English.</p>
+  <p class="assistant-note">你的问题和它读到的原文段落，会发给你在下方设置里选的 AI 服务商，用你自己的 key。Your messages and the passages it reads go to the AI provider you choose below, on your own key.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+</aside>
+<script>
+(function(){var f=document.getElementById('ask-fab'),d=document.getElementById('ask-drawer'),c=document.getElementById('ask-close');
+function set(o){d.hidden=!o;f.setAttribute('aria-expanded',o?'true':'false');if(o){var i=document.querySelector('#ns-input');if(i)i.focus();}}
+f.addEventListener('click',function(){set(d.hidden)});c.addEventListener('click',function(){set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden)set(false)});})();
+</script>
+<script type="module" src="site.js"></script>
 </body>
 </html>

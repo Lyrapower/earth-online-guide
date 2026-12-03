@@ -1,0 +1,83 @@
+{
+  "brand": "Earth Online · Player's Guide Assistant",
+  "networks": [
+    {
+      "name": "earth_online_guide",
+      "front_man": "earth_online_guide_assistant",
+      "hocon": "./earth_online_guide.network.json",
+      "description": "Ask seven Chinese classics and get answers built from the original text, with every quotation checked and a link to the chapter.",
+      "tags": [
+        "agentified-website",
+        "chinese-classics",
+        "cc0-dataset"
+      ],
+      "sample_queries": [
+        "上善若水后面那半句是什么？Legge 怎么译的？",
+        "同事总抢功，道德经会怎么说？给我原文和出处。",
+        "Find what the Art of War says about knowing yourself and your enemy, with the chapter.",
+        "打开庄子逍遥游。",
+        "Is \"知足者富\" really in the Tao Te Ching?",
+        "我最近失眠，按黄帝内经给我开个方子。"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network; it shares four public reads through its bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "earth_online_guide",
+    "front_man": "earth_online_guide_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#7a5a2e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "earth_online_guide",
+        "front_man": "earth_online_guide_assistant",
+        "aliases": [
+          "earth_online_guide",
+          "earth_online_guide_assistant"
+        ],
+        "url": "earth_online_guide"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "list_books",
+      "find_passages",
+      "get_chapter",
+      "verify_quote",
+      "open_chapter"
+    ]
+  }
+}

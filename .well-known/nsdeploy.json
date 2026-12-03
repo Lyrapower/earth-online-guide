@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "earth_online_guide",
+      "front_man": "earth_online_guide_assistant",
+      "aliases": [
+        "earth_online_guide",
+        "earth_online_guide_assistant"
+      ],
+      "url": "earth_online_guide"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
