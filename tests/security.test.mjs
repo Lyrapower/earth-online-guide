@@ -9,7 +9,9 @@ EOText.setLoader(async b=>JSON.parse(await readFile(new URL(`../data/${b}.json`,
 test('quote verification retains a forged one-character tail',async()=>{
  assert.equal((await EOReads.verifyQuote({book:'ddj',quote:'上善若水…龘'})).found,false);
  assert.equal((await EOReads.verifyQuote({book:'ddj',quote:'上善若水…水'})).found,true);
- assert.equal((await EOReads.verifyQuote({book:'ddj',quote:'上善若水…'})).found,false);
+ // v2.1 changes this one expectation (see REVIEW_V2_1.md): a trailing ellipsis adds no
+ // characters to check, and 上善若水 is in chapter 8, so the quotation is genuine.
+ assert.equal((await EOReads.verifyQuote({book:'ddj',quote:'上善若水…'})).found,true);
 });
 test('direct exported actions cannot bypass schema validation',async()=>{
  for(const args of [null,{}, {book:'ddj',chapter:NaN},{book:'ddj',chapter:1.5},{book:'ddj',chapter:0},{book:'../secret',chapter:1}]) {

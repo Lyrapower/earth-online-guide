@@ -79,8 +79,10 @@ export class EOText {
 
   // Verification must retain one-character fragments that the legacy locator drops.
   static async findVerifiedQuote(b, q) {
-    const parts = q.split(/…+|\.{3,}|⋯+/).map(EOText.norm);
-    if (parts.some(p => !p.length) || parts.join("").length < 4) return null;
+    // An ellipsis at the start or end ("上善若水……") leaves an empty part; drop only
+    // those. One-character parts stay, so "上善若水……龘" is still checked in full.
+    const parts = q.split(/…+|\.{3,}|⋯+/).map(EOText.norm).filter((p) => p.length);
+    if (!parts.length || parts.join("").length < 4) return null;
     const I = await EOText.idx(b);
     for (let ci = 0; ci < I.chap.length; ci++) {
       let pos = 0, ok = true;

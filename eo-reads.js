@@ -120,13 +120,13 @@ export class EOReads {
     let truncated = false;
     const zh = [];
     for (const p of c.zh) {
-      if (used + p.length > MAX_TEXT) { zh.push(p.slice(0, MAX_TEXT - used)); used = MAX_TEXT; truncated = true; break; }
+      if (used + p.length > MAX_TEXT) { if (MAX_TEXT > used) zh.push(p.slice(0, MAX_TEXT - used)); used = MAX_TEXT; truncated = true; break; }
       zh.push(p);
       used += p.length;
     }
     const en = [];
     for (const p of c.en || []) {
-      if (used + p.length > MAX_TEXT * 2) { en.push(p.slice(0, MAX_TEXT * 2 - used)); truncated = true; break; }
+      if (used + p.length > MAX_TEXT * 2) { if (MAX_TEXT * 2 > used) en.push(p.slice(0, MAX_TEXT * 2 - used)); truncated = true; break; }
       en.push(p);
       used += p.length;
     }
