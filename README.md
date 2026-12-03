@@ -49,7 +49,7 @@
 整个应用是一个 HTML 文件，加一个放朗读音频的 `audio/` 文件夹。
 
 ```
-git clone https://github.com/Lyrapower/Lyrapower && cd Lyrapower/works/earth-online-guide
+git clone https://github.com/Lyrapower/earth-online-guide && cd earth-online-guide
 python3 -m http.server 8000      # 然后打开 http://localhost:8000
 ```
 
