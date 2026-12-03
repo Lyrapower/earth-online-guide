@@ -77,4 +77,4 @@ v2 的包证据放在 `evidence/v2_reviewed/`。
 另外两点：
 
 - 底本校勘和 CC0 授权这一项，v2 审阅时没有拿到仓库的数据集与出处说明，所以写了"未认证"。仓库 README 写有底本，但本轮审阅同样没有逐条核对底本，结论仍是"未认证"。
-- `index.html` 关掉了 claude.ai artifact 里的旧 AI 路径。GitHub Pages 上本来就没有这条路径，阅读和本地搜索不受影响。
+- `index.html` 里 claude.ai artifact 的问书路径：v2 把它关掉了，2026-12-03 Lyra 要求恢复，v2.2 已恢复为原来的写法。它只在 claude.ai artifact 里生效（`window.claude.use` 存在时）；在 GitHub Pages 等其他地方返回 null，页面改为列出原文段落。`security.test.mjs` 里原来断言"不存在这条路径"的测试，已换成验证上面这两种行为。现在 `index.html` 和 main 相比只多出问书抽屉，没有删掉任何一行。

@@ -41,7 +41,19 @@ test('forged executor and invalid plan are rejected before confirmation',async()
  await assert.rejects(()=>registry.execute([{...plan[0],entry:{...plan[0].entry}}],async()=>true,'x'),/Unregistered/);
  plan[0].args.chapter=0;await assert.rejects(()=>registry.execute(plan,async()=>true,'x'));
 });
-test('no implicit artifact model fallback remains executable',async()=>{
+// v2.1 restores the claude.ai artifact path at Lyra's request (2026-12-03). It runs only
+// inside a claude.ai artifact, where window.claude.use exists; on any other host, such as
+// GitHub Pages, getSample() resolves to null and the page falls back to its local passages.
+test('artifact model path: used only where window.claude.use exists, never elsewhere',async()=>{
+ const {runInNewContext}=await import('node:vm');
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
- assert.ok(!html.includes("window.claude.use("));
+ const src=html.match(/^function getSample\(\) \{.*\}$/m)?.[0];
+ assert.ok(src,'getSample present');
+ const run=(window)=>runInNewContext(`let sampleP=null;${src};getSample()`,{window});
+ assert.equal(await run({}),null);
+ assert.equal(await run({claude:{}}),null);
+ assert.equal(await run({claude:{use:async()=>{throw new Error('denied')}}}),null);
+ const calls=[];
+ assert.equal(await run({claude:{use:async(name)=>{calls.push(name);return 'S'}}}),'S');
+ assert.deepEqual(calls,['sample']);
 });
