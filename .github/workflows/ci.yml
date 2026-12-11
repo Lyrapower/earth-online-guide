@@ -9,3 +9,4 @@ jobs:
         with: { node-version: 22 }
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - run: node test/smoke.cjs
+      - run: node test/offline.cjs
