@@ -88,6 +88,13 @@ const playing = (p) => p.waitForFunction(() => (window.__audios || []).some((a) 
     ok(got.s === 206 && got.cr === `bytes 1000-4999/${disk.length}` && have === want, 'offline: a byte range from the cache equals the same bytes on disk', { status: got.s, range: got.cr });
     const tail = await p.evaluate(async (f) => { const r = await fetch(f, { headers: { Range: 'bytes=-10' } }); return { s: r.status, n: (await r.arrayBuffer()).byteLength }; }, file);
     ok(tail.s === 206 && tail.n === 10, 'offline: a suffix range (last 10 bytes) is answered', tail);
+    for (const range of ['bytes=0-4,10-14', 'bytes=-', 'otherbytes=0-4']) {
+      const result = await p.evaluate(async ([f, range]) => {
+        const response = await fetch(f, { headers: { Range: range } });
+        return [response.status, (await response.arrayBuffer()).byteLength];
+      }, [file, range]);
+      ok(result[0] === 200 && result[1] === disk.length, 'unsupported range returns full file: ' + range, result);
+    }
     const past = await p.evaluate(async (f) => (await fetch(f, { headers: { Range: 'bytes=999999999-' } })).status, file);
     ok(past === 416, 'offline: a range past the end is refused with 416', past);
 
