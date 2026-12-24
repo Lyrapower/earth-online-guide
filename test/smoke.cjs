@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   ok(want.length === 175 && missing.length === 0, `all ${want.length} narration files listed by the page exist`, missing.slice(0, 5));
   const have = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : have.push(path.relative(ROOT, path.join(d, e.name))); })(path.join(ROOT, 'audio'));
   ok(have.length === want.length, 'no stray files in audio/', have.length);
-  ok(!/https?:\/\/(?!www\.w3\.org)[^"'\s)]+\.(js|css|woff2?|png|jpe?g|mp3)/.test(html), 'page loads no third-party files');
+  ok(!/https?:\/\/(?!www\.w3\.org)[^"'\s)]+\.(js|css|woff2?|png|jpe?g|mp3)/.test(html.replace(/<(meta|link rel="canonical")[^>]*>/g, '')), 'page loads no third-party files');
 
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
