@@ -2,7 +2,11 @@
 
 **这个世界没有新手教程。两千年前的老玩家留下了七本攻略。**
 
-**[▶ 在线打开](https://lyrapower.github.io/Lyrapower/earth-online-guide/)** · 手机上最好看 · 不用注册，阅读进度只存在你自己的设备上
+[**打开阅读器**](https://lyrapower.github.io/Lyrapower/earth-online-guide/) · [直接读《庄子》](https://lyrapower.github.io/Lyrapower/earth-online-guide/#/b/zz/2) · [下载校勘文本与查看授权](data/README.md)
+
+**For developers** · [Explore the CC0 text dataset](data/) or [inspect one JSON file](data/ddj.json). The dataset has about 400,000 Chinese characters across seven works.
+
+手机上阅读，无需注册，进度保存在本机。
 
 <p align="center"><a href="https://lyrapower.github.io/Lyrapower/earth-online-guide/"><img src="docs/hero.webp" width="300" alt="17 秒：首页、道德经（老子骑青牛）、第八章「上善若水」、庄周梦蝶、问道德经、山海经"></a></p>
 
