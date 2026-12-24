@@ -1,3 +1,5 @@
+<a href="https://lyrapower.github.io/Lyrapower/earth-online-guide/"><img src="docs/hero-wide.webp" width="100%" alt="这个世界没有新手教程。道德经、孙子兵法、山海经、庄子四个区的插画依次出现"></a>
+
 # 地球Online · 玩家指南
 
 **这个世界没有新手教程。两千年前的老玩家留下了七本攻略。**
