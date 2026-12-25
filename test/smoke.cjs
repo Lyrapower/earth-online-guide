@@ -25,9 +25,15 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const bad = []; p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
   await p.goto(base); await p.waitForTimeout(2000);
   ok((await p.$$('.zone')).length === 7, 'home shows seven books');
+  const repo = async () => p.$$eval('.foot a', a => a.map(x => x.href + ' ' + x.rel + ' ' + Math.round(x.getBoundingClientRect().height)));
+  const isRepo = l => l.length === 1 && l[0].startsWith('https://github.com/Lyrapower/earth-online-guide noopener') && +l[0].split(' ')[2] >= 32;
+  ok(isRepo(await repo()), 'home links to its source', await repo());
   const text = async () => (await p.innerText('#view')).replace(/\s+/g, ' ');
   await p.goto(base + '#/b/ddj/8'); await p.waitForTimeout(1200);
   const t8 = await text(); ok(t8.includes('上善若水') && t8.includes('The highest excellence is like'), 'Tao Te Ching 8 shows Chinese and Legge');
+  ok(isRepo(await repo()), 'the end of a chapter links to the source', await repo());
+  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(400);
+  ok(await p.$eval('.foot a', a => { const r = a.getBoundingClientRect(); return [r.left + 2, r.left + r.width / 2, r.right - 2].every(x => document.elementFromPoint(x, r.top + r.height / 2) === a); }), 'no floating button covers that link');
   await p.goto(base + '#/b/sunzi/1'); await p.waitForTimeout(1200); ok((await text()).includes('兵者，国之大事'), 'Art of War 1 opens');
   await p.goto(base + '#/b/sj/1'); await p.waitForTimeout(1200); ok((await text()).includes('货殖列传'), 'Shiji chapter opens');
   // asking without Claude falls back to quoted passages, each found in the book
