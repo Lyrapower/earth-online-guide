@@ -32,8 +32,9 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.goto(base + '#/b/ddj/8'); await p.waitForTimeout(1200);
   const t8 = await text(); ok(t8.includes('上善若水') && t8.includes('The highest excellence is like'), 'Tao Te Ching 8 shows Chinese and Legge');
   ok(isRepo(await repo()), 'the end of a chapter links to the source', await repo());
-  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(400);
-  ok(await p.$eval('.foot a', a => { const r = a.getBoundingClientRect(); return [r.left + 2, r.left + r.width / 2, r.right - 2].every(x => document.elementFromPoint(x, r.top + r.height / 2) === a); }), 'no floating button covers that link');
+  for (let i = 0; i < 6; i++) { await p.evaluate(() => scrollTo({ top: 1e7, behavior: 'instant' })); await p.waitForTimeout(300); }
+  const hid = await p.evaluate(() => [...document.querySelectorAll('.nav .btn:not([disabled]), .foot a')].filter(a => { const r = a.getBoundingClientRect(); for (let x = 0.02; x < 1; x += 0.12) for (const y of [0.1, 0.5, 0.9]) { const px = r.left + r.width * x, py = r.top + r.height * y, t = document.elementFromPoint(px, py); if (t && t.closest('.askfab')) return true; } return false; }).map(a => a.textContent));
+  ok(hid.length === 0, 'at the end of a chapter the floating buttons cover nothing', hid);
   await p.goto(base + '#/b/sunzi/1'); await p.waitForTimeout(1200); ok((await text()).includes('兵者，国之大事'), 'Art of War 1 opens');
   await p.goto(base + '#/b/sj/1'); await p.waitForTimeout(1200); ok((await text()).includes('货殖列传'), 'Shiji chapter opens');
   // asking without Claude falls back to quoted passages, each found in the book
