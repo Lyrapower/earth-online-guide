@@ -6,7 +6,7 @@
 
 [**打开阅读器**](https://lyrapower.github.io/Lyrapower/earth-online-guide/) · [直接读《庄子》](https://lyrapower.github.io/Lyrapower/earth-online-guide/#/b/zz/2) · [下载校勘文本与查看授权](data/README.md)
 
-**For developers** · [Explore the CC0 text dataset](data/) or [inspect one JSON file](data/ddj.json). The dataset has about 400,000 Chinese characters across seven works.
+**For developers** · [Load the CC0 dataset with Python](data/README.md#quickstart) · [Preview JSON](data/ddj.json). Seven classics, 383 sections, about 400,000 characters of Chinese text (including punctuation). No API key or dependencies for the data quickstart.
 
 手机上阅读，无需注册，进度保存在本机。
 
@@ -49,7 +49,7 @@
 
 ## 文本数据可以直接拿去用
 
-七部书逐字校勘过的原文（约 40 万字，含 Legge、Giles 英译），整理成了 JSON，放在 [`data/`](data/)，以 CC0 发布。拿去做阅读器、检索、语料、出题都行。
+七部书逐字校勘过的原文（约 40 万字符，含标点；另含部分 Legge、Giles 英译），整理成了 JSON，放在 [`data/`](data/)，以 CC0 发布。拿去做阅读器、检索、语料、出题都行。[Python 快速导入](data/README.md#quickstart)，保留分组、篇序和原始段落，不会因重复篇序漏掉章节。
 
 ## 自己运行
 
