@@ -1,5 +1,7 @@
 <a href="https://lyrapower.github.io/Lyrapower/earth-online-guide/"><img src="docs/hero-wide.webp" width="100%" alt="这个世界没有新手教程。道德经、孙子兵法、山海经、庄子四个区的插画依次出现"></a>
 
+<p align="right">简体中文 · <a href="README.en.md">English</a></p>
+
 # 地球Online · 玩家指南
 
 **这个世界没有新手教程。两千年前的老玩家留下了七本攻略。**
@@ -81,7 +83,7 @@ python3 -m http.server 8000      # 然后打开 http://localhost:8000
 
 ## English
 
-**Earth Online: A Player's Guide** is a reading app for seven Chinese classics: Tao Te Ching, The Art of War, Shan Hai Jing, Huangdi Neijing, Zhuangzi, I Ching and selected chapters of the Shiji. Full original texts, collated character by character; side-by-side English from the public-domain translations of James Legge and Lionel Giles; illustrated and animated chapter plates; pre-recorded narration of the Tao Te Ching (Chinese and English) and The Art of War (English) with optional rain, stream or wind in the background; and an "ask this book" mode that pulls the most relevant passages for a question and checks every quotation against the text (opened inside Claude, it answers from the book and can translate the untranslated ones). One HTML file, no account, reading progress stays on your device. After the first visit it opens offline, and every chapter you have listened to plays offline too.
+An English reader opens the guide in English. [Read this page in English](README.en.md) or [go straight to the Tao Te Ching](https://lyrapower.github.io/Lyrapower/earth-online-guide/?lang=en#/b/ddj/8).
 
 ## Sources and licenses
 

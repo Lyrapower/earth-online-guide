@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   ok(!/https?:\/\/(?!www\.w3\.org)[^"'\s)]+\.(js|css|woff2?|png|jpe?g|mp3)/.test(html.replace(/<(meta|link rel="canonical")[^>]*>/g, '')), 'page loads no third-party files');
 
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const p = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
+  const p = await (await b.newContext({ ...devices['iPhone 13'], locale: 'zh-CN' })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const bad = []; p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
   await p.goto(base); await p.waitForTimeout(2000);
@@ -47,6 +47,17 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const mp3 = []; p.on('request', r => { if (r.url().endsWith('.mp3')) mp3.push(r.url().replace(base, '')); });
   await p.click('#pl-play'); await p.waitForTimeout(2000);
   ok(mp3.some(u => /^audio\/ddj\/(zh|en)\/008\.mp3$/.test(u)), 'pressing play on chapter 8 fetches audio/ddj/…/008.mp3', mp3);
+  // the interface follows the browser on a first visit, a ?lang= link wins, and a saved choice is kept
+  const visit = async (locale, url, saved) => { const c = await b.newContext({ ...devices['iPhone 13'], locale }); const q = await c.newPage(); q.on('pageerror', e => errs.push(e.message));
+    if (saved) await q.addInitScript(v => { if (!localStorage.getItem('eog.prefs')) localStorage.setItem('eog.prefs', JSON.stringify(v)); }, saved);
+    await q.goto(base + url); await q.waitForTimeout(1200); const r = await q.evaluate(() => ({ ui: document.body.dataset.ui, addr: location.search + location.hash, rd: document.querySelector('#rd')?.innerText || '' })); await c.close(); return r; };
+  const zhUser = { ui: 'zh', mode: 'zh' }, EN8 = 'The highest excellence is like', ZH8 = '上善若水';
+  let v = await visit('en-US', '#/b/ddj/8'); ok(v.ui === 'en' && v.rd.includes(EN8) && !v.rd.includes(ZH8), 'an English browser opens chapter 8 in English', v);
+  v = await visit('zh-TW', '#/b/ddj/8'); ok(v.ui === 'zh' && v.rd.includes(ZH8), 'a Chinese browser opens it in Chinese', v);
+  v = await visit('en-US', '#/b/ddj/8', zhUser); ok(v.ui === 'zh' && v.rd.includes(ZH8), 'a saved Chinese setting is kept in an English browser', v);
+  v = await visit('zh-CN', '?lang=en#/b/ddj/8', zhUser); ok(v.ui === 'en' && v.rd.includes(EN8) && v.addr === '#/b/ddj/8', '?lang=en opens English and leaves the address', v);
+  v = await visit('en-US', '?lang=zh#/b/ddj/8'); ok(v.ui === 'zh' && v.rd.includes(ZH8), '?lang=zh opens Chinese', v);
+  v = await visit('en-US', '#/b/shj/1'); ok(v.rd.includes('南山经之首'), 'a book with no English translation still shows its text to English readers', v);
   ok(errs.length === 0, 'no page errors', errs.slice(0, 3)); ok(bad.length === 0, 'no failed requests', bad.slice(0, 3));
   await b.close(); srv.close();
   console.log(fail ? `${fail} check(s) failed` : 'all passed'); process.exit(fail ? 1 : 0);
