@@ -4,6 +4,21 @@
 
 **这个世界没有新手教程。两千年前的老玩家留下了七本攻略。**
 
+[**上善若水，下一句是什么？**](https://lyrapower.github.io/Lyrapower/earth-online-guide/#/b/ddj/8)
+
+<details>
+<summary>揭晓原文和英译 · Read the opening lines</summary>
+
+> 上善若水。水善利万物而不争，处众人之所恶，故几于道。
+
+“The highest excellence is like (that of) water.” — James Legge, 1891
+
+[第八章原始数据 · Chapter 8 source](data/ddj.json) · [在书中听这一章](https://lyrapower.github.io/Lyrapower/earth-online-guide/#/b/ddj/8)
+
+</details>
+
+**Find a passage offline.** From the repository root, run `python3 examples/water.py 上善若水` to print chapter 8 in both languages with a link back to the reader. Try `water` to compare chapters. The [example](examples/water.py) searches all 81 chapters of the Tao Te Ching using only the Python standard library.
+
 [**打开阅读器**](https://lyrapower.github.io/Lyrapower/earth-online-guide/) · [直接读《庄子》](https://lyrapower.github.io/Lyrapower/earth-online-guide/#/b/zz/2) · [下载校勘文本与查看授权](data/README.md)
 
 **For developers** · [Load the CC0 dataset with Python](data/README.md#quickstart) · [Preview JSON](data/ddj.json). Seven classics, 383 sections, about 400,000 characters of Chinese text (including punctuation). No API key or dependencies for the data quickstart.
