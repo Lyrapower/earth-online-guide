@@ -753,9 +753,22 @@ const normCh = ch => /[㐀-鿿\u{20000}-\u{3ffff}A-Za-z0-9□]/u.test(ch);
 function norm(s) { let o = ''; for (const ch of s) if (normCh(ch)) o += ch; return o; }
 const IDX = {};
 function idx(b) { if (IDX[b]) return IDX[b]; const paras = []; DATA[b].forEach((c, ci) => c.zh.forEach((p, pi) => paras.push({ ci, pi, n: norm(p) }))); const chap = DATA[b].map(c => norm(c.zh.join(''))); return IDX[b] = { paras, chap, all: chap.join('\u0001') }; }
-function findQuote(b, q) { // → {ci, pi} | null ; quotes may span punctuation or use … to elide
-  const I = idx(b); const parts = q.split(/…+|\.{3,}|⋯+/).map(norm).filter(s => s.length >= 2); if (!parts.length || parts.join('').length < 4) return null;
-  for (let ci = 0; ci < I.chap.length; ci++) { let pos = 0, ok = true; for (const s of parts) { const k = I.chap[ci].indexOf(s, pos); if (k < 0) { ok = false; break; } pos = k + s.length; } if (ok) { const hit = I.paras.find(p => p.ci == ci && p.n.includes(parts[0])) || I.paras.find(p => p.ci == ci && p.n.includes(parts[0].slice(0, 4))); return { ci, pi: hit ? hit.pi : 0, part: parts[0] }; } }
+function findQuote(b, q, allowed = null) { // allowed: [{ci, limit}] over the normalized supplied chapter body; null = full book
+  const I = idx(b), parts = q.split(/…+|\.{3,}|⋯+/).map(norm).filter(Boolean);
+  // Never discard a nonempty elided fragment, including a single character.
+  if (!parts.length || parts.join('').length < 4) return null;
+  for (let ci = 0; ci < I.chap.length; ci++) {
+    const limit = allowed === null ? I.chap[ci].length : allowed.find(x => x.ci === ci)?.limit;
+    if (!Number.isInteger(limit) || limit < 1) continue;
+    const body = I.chap[ci].slice(0, limit); let pos = 0, first = -1, ok = true;
+    for (const part of parts) { const k = body.indexOf(part, pos); if (k < 0) { ok = false; break; } if (first < 0) first = k; pos = k + part.length; }
+    if (!ok) continue;
+    let offset = 0;
+    for (const p of I.paras.filter(p => p.ci === ci)) {
+      if (first < offset + p.n.length) return { ci, pi: p.pi, part: parts[0].slice(0, offset + p.n.length - first) };
+      offset += p.n.length;
+    }
+  }
   return null;
 }
 function markIn(raw, needle) { // wrap the first occurrence of normalised needle inside raw text
@@ -845,7 +858,7 @@ function vRead() {
   renderText(); el.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(`#/b/${b}/${+g.dataset.go + 1}`); if (e.target.closest('#listen')) { TTS.open = true; TTS.b = b; TTS.ci = ci; ttsBar(); return; } if (e.target.closest('.askfab')) return go(`#/b/${b}/ask`); const zp = e.target.closest('#rd .zhp'); if (zp && TTS.on && TTS.lang != 'none') { ttsStop(); TTS.resume = null; ttsPlay(+zp.dataset.pi); } });
   if (pendingHL) { const h = pendingHL; pendingHL = null; setTimeout(() => hlPara(h.pi, h.part), 80); }
 }
-function hlPara(pi, part) { const p = $(`#rd [data-pi="${pi}"]`); if (!p) return; $$('.rv', $('#rd')).forEach(e => e.classList.add('on')); p.innerHTML = markIn(DATA[route.b][route.ci].zh[pi], part); p.classList.add('hl'); p.scrollIntoView({ block: 'center', behavior: ST.motion == 'off' ? 'auto' : 'smooth' }); setTimeout(() => p.classList.remove('hl'), 2600); }
+function hlPara(pi, part) { if (!$(`#rd [data-pi="${pi}"]`) && ST.mode === 'en') { ST.mode = 'both'; applyPrefs(); renderText(); } const p = $(`#rd [data-pi="${pi}"]`); if (!p) return; $$('.rv', $('#rd')).forEach(e => e.classList.add('on')); p.innerHTML = markIn(DATA[route.b][route.ci].zh[pi], part); p.classList.add('hl'); p.scrollIntoView({ block: 'center', behavior: ST.motion == 'off' ? 'auto' : 'smooth' }); setTimeout(() => p.classList.remove('hl'), 2600); }
 function trKey(b, ci) { return 'tr.' + b + '.' + ci; }
 function renderText() {
   const b = route.b, ci = route.ci, c = DATA[b][ci], rd = $('#rd'); if (!rd) return; rd.className = 'rd ' + ST.mode; rd.dataset.b = b; const en = c.en || store.get(trKey(b, ci), null), mt = !c.en;
@@ -875,7 +888,17 @@ function bookContext(b, q) { // text handed to Claude. small books whole; 内经
 async function pickChapters(sample, q, signal, b) {
   const chs = DATA[b], local = [...new Set(relevant(b, q, 14).map(p => p.ci))].slice(0, 6); let picked = [];
   try { const r = await sample.json(`下面是《${BOOKS[b].zh}》${chs.length} 篇的编号与篇名。读者的问题是：「${q}」\n请选出最可能包含答案的 3 到 6 篇，只输出 JSON 数组，元素为编号（整数），例如 [0,1,4]。\n\n` + chs.map((c, i) => `${i} ${c.g}·${c.t}${b == 'zz' ? '（' + c.zh[0].slice(0, 24) + '…）' : ''}`).join('\n'), { signal, modelTier: 'quick' }); if (Array.isArray(r)) picked = r.map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < chs.length); } catch (e) { if (e && (e.code == 'not_granted' || e.code == 'rate_limited' || e.name == 'AbortError')) throw e; }
-  const ids = [...new Set(picked.concat(local))]; let text = '', used = []; for (const i of ids) { const s = `【${chs[i].g}·${chs[i].t}】\n${chs[i].zh.join('\n')}\n\n`; if (text.length + s.length > 46000) { if (!used.length) { text += s.slice(0, 46000); used.push(i); } continue; } text += s; used.push(i); } return { text, used };
+  const ids = [...new Set(picked.concat(local))]; let text = '', used = [], allowed = [];
+  for (const i of ids) {
+    const prefix = `【${chs[i].g}·${chs[i].t}】\n`, body = chs[i].zh.join('\n'), suffix = '\n\n';
+    const s = prefix + body + suffix;
+    if (text.length + s.length > 46000) {
+      if (!used.length) { const portion = body.slice(0, Math.max(0, 46000 - prefix.length)); text += prefix + portion; used.push(i); allowed.push({ ci: i, limit: norm(portion).length }); }
+      continue;
+    }
+    text += s; used.push(i); allowed.push({ ci: i, limit: norm(body).length });
+  }
+  return { text, used, allowed };
 }
 function askPrompt(b, q, ctx, prev) {
   const B = BOOKS[b]; return `你是《${B.zh}》的讲解者。读者把这本书当作“地球Online”的玩家指南，带着自己生活里的真实问题来问。只依据下面给出的《${B.zh}》原文回答，不要引入别的书。
@@ -896,7 +919,22 @@ ${ctx.text}
 function mdLite(s) { // tiny safe renderer: paragraphs, lists, bold, headings
   const lines = esc(s).split('\n'); let h = '', list = null; const close = () => { if (list) { h += `</${list}>`; list = null; } };
   for (let ln of lines) { ln = ln.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); let m; if (!ln.trim()) { close(); continue; } if ((m = ln.match(/^\s*#{1,4}\s*(.+)$/))) { close(); h += `<h4>${m[1]}</h4>`; } else if ((m = ln.match(/^\s*[-•*]\s+(.+)$/))) { if (list != 'ul') { close(); h += '<ul>'; list = 'ul'; } h += `<li>${m[1]}</li>`; } else if ((m = ln.match(/^\s*\d+[.、)）]\s*(.+)$/))) { if (list != 'ol') { close(); h += '<ol>'; list = 'ol'; } h += `<li>${m[1]}</li>`; } else { close(); h += `<p>${ln}</p>`; } } close(); return h; }
-function verifyQuotes(b, html) { let ok = 0, bad = 0; const out = html.replace(/「([^「」]{2,200})」/g, (m, q) => { const raw = q.replace(/<[^>]+>/g, ''); if (norm(raw).length < 4) return m; const f = findQuote(b, raw.replace(/&[a-z]+;/g, '')); if (f) { ok++; return `<a class="qt" data-ci="${f.ci}" data-pi="${f.pi}" data-q="${esc(f.part)}" title="${esc(chLabel(b, f.ci))}">「${q}」</a>`; } bad++; return `<span class="qt bad" title="${L('未在原文中找到这句', 'Not found in the text')}">「${q}」</span>`; }); return { html: out, ok, bad }; }
+function quoteText(html) { return html.replace(/<\/?b>/g, '').replace(/&(amp|lt|gt|quot);/g, (_, e) => ({amp:'&',lt:'<',gt:'>',quot:'"'}[e])); }
+function verifyQuotes(b, html, allowed = null) {
+  let ok = 0, bad = 0;
+  const out = html.replace(/「([^「」]{2,200})」(?:[ \t]*(?:（([^（）<>]{1,100})）|\(([^()<>]{1,100})\)))?/g, (m, q, zhLabel, enLabel) => {
+    const raw = quoteText(q), label = norm(quoteText(zhLabel ?? enLabel ?? ''));
+    if (norm(raw).length < 4 && !label) return m;
+    // A declared chapter is part of the claim. Accept a bare title only if unique in this book.
+    const declared = DATA[b].map((c, ci) => ({ci, labels: [norm(chLabel(b, ci)), norm(c.t)]})).filter(c => label && c.labels.includes(label));
+    const ci = declared.length === 1 ? declared[0].ci : -1;
+    const scope = ci < 0 ? [] : (allowed === null ? [{ci, limit: idx(b).chap[ci].length}] : allowed.filter(x => x.ci === ci));
+    const f = findQuote(b, raw, scope), suffix = m.slice(q.length + 2);
+    if (f) { ok++; return `<a class="qt" data-ci="${f.ci}" data-pi="${f.pi}" data-q="${esc(f.part)}" title="${esc(chLabel(b, f.ci))}">「${q}」</a>${suffix}`; }
+    bad++; return `<span class="qt bad" title="${L('未在提供的原文及所标篇章中核到', 'Not verified against the supplied text and cited chapter')}">「${q}」</span>${suffix}`;
+  });
+  return { html: out, ok, bad };
+}
 function vAsk() {
   const b = route.b, B = BOOKS[b]; $('#crumb').textContent = L(B.zh, B.en) + ' · ' + L('问', 'Ask'); const chat = CHAT[b] || (CHAT[b] = store.get('chat.' + b, []));
   const el = document.createElement('div'); el.className = 'page';
@@ -906,23 +944,23 @@ function vAsk() {
   <div id="avail" class="note"></div>
   <form class="askbox" id="af"><textarea id="aq" rows="1" placeholder="${L('写下你的问题…', 'Write your question…')}" maxlength="600"></textarea><button class="btn pri" id="asend" type="submit">${L('问', 'Ask')}</button></form>
   ${b == 'nj' ? `<p class="note">${L('古籍观点，不是医疗建议。身体不适请就医。', 'Historical views, not medical advice. See a doctor for symptoms.')}</p>` : ''}`;
-  view.appendChild(el); const log = $('#log', el); chat.forEach(x => log.appendChild(qaNode(b, x.q, x.a, true)));
+  view.appendChild(el); const log = $('#log', el); chat.forEach(x => log.appendChild(qaNode(b, x.q, x.a, true, BOOKS[b].pick ? (Array.isArray(x.quoteScope) ? x.quoteScope : []) : null)));
   getSample().then(s => { const a = $('#avail'); if (a && !s) a.textContent = L('提示：这个视图里连不上 Claude（离线文件，或页面未获许可）。提问后会改为列出原文中最相关的段落。', 'Note: Claude is not reachable from this view. Asking will list the most relevant passages instead.'); });
   const ta = $('#aq', el); ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; }); ta.addEventListener('keydown', e => { if (e.key == 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#af').requestSubmit(); } });
   el.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { ta.value = c.textContent; $('#af').requestSubmit(); return; } const t = e.target.closest('.tab'); if (t && t.dataset.a == 'read') return go(`#/b/${b}`); const q = e.target.closest('[data-ci]'); if (q) { pendingHL = { pi: +q.dataset.pi, part: q.dataset.q || '' }; go(`#/b/${b}/${+q.dataset.ci + 1}`); } });
   $('#af', el).addEventListener('submit', e => { e.preventDefault(); const q = ta.value.trim(); if (!q || busy) return; ta.value = ''; ta.style.height = 'auto'; ask(b, q); });
 }
-function qaNode(b, q, a, done) { const d = document.createElement('div'); d.className = 'qa'; d.innerHTML = `<p class="q">${esc(q)}</p><div class="a"></div><div class="ver"></div>`; if (a != null) fillAnswer(b, d, a, done); return d; }
-function fillAnswer(b, node, text, done) { const v = verifyQuotes(b, mdLite(text)); $('.a', node).innerHTML = v.html; if (done) $('.ver', node).innerHTML = v.ok + v.bad ? L(`引文 ${v.ok + v.bad} 处：<b>${v.ok} 处已在原文中核到</b>（点引文可跳到原文）`, `${v.ok + v.bad} quotations: <b>${v.ok} found in the text</b> (tap to open)`) + (v.bad ? L(`，<span class="w">${v.bad} 处未核到（虚线标出，可能是转述或有误）</span>`, `, <span class="w">${v.bad} not found (dashed; may be paraphrase or error)</span>`) : '') : L('这条回答没有引用原文。', 'This answer quotes no passage.'); node._v = v; }
+function qaNode(b, q, a, done, allowed = null) { const d = document.createElement('div'); d.className = 'qa'; d.innerHTML = `<p class="q">${esc(q)}</p><div class="a"></div><div class="ver"></div>`; if (a != null) fillAnswer(b, d, a, done, allowed); return d; }
+function fillAnswer(b, node, text, done, allowed = null) { const v = verifyQuotes(b, mdLite(text), allowed); $('.a', node).innerHTML = v.html; if (done) $('.ver', node).innerHTML = v.ok + v.bad ? L(`引文 ${v.ok + v.bad} 处：<b>${v.ok} 处已在原文中核到</b>（核对提供的篇章与引文，点引文可跳到原文）`, `${v.ok + v.bad} quotations: <b>${v.ok} verified in the supplied text and cited chapter</b> (tap to open)`) + (v.bad ? L(`，<span class="w">${v.bad} 处未核到（虚线标出，可能是转述或有误）</span>`, `, <span class="w">${v.bad} not found (dashed; may be paraphrase or error)</span>`) : '') : L('这条回答没有引用原文。', 'This answer quotes no passage.'); node._v = v; }
 function localAnswer(b, q) { const r = relevant(b, q, 6); return r.length ? r.map(p => `- 「${DATA[b][p.ci].zh[p.pi].slice(0, 120)}」（${chLabel(b, p.ci)}）`).join('\n') : L('原文里没有找到和这个问题字面相关的段落。', 'No passage matches this question literally.'); }
 let busy = false;
 async function ask(b, q) {
   const log = $('#log'), node = qaNode(b, q, null); log.appendChild(node); $('#sug').hidden = true; const A = $('.a', node); A.innerHTML = `<div class="think"><i></i><i></i><i></i> ${L('在翻书', 'Reading')}</div>`; node.scrollIntoView({ block: 'start', behavior: 'smooth' }); busy = true; $('#asend').disabled = true;
-  const chat = CHAT[b], finish = (a, real) => { fillAnswer(b, node, a, true); if (real) { chat.push({ q, a }); store.set('chat.' + b, chat.slice(-12)); } node.dataset.done = real ? 'claude' : 'local'; };
+  let quoteScope = null; const chat = CHAT[b], finish = (a, real) => { fillAnswer(b, node, a, true, real ? quoteScope : null); if (real) { chat.push({ q, a, quoteScope }); store.set('chat.' + b, chat.slice(-12)); } node.dataset.done = real ? 'claude' : 'local'; };
   try { const sample = await getSample(); if (!sample) { finish(L('（未连上 Claude，以下是原文中字面最相关的段落）\n\n', '(Claude not reachable — closest passages by wording)\n\n') + localAnswer(b, q), false); return; }
-    const signal = newAbort(); let ctx = bookContext(b, q); if (!ctx) { const p = await pickChapters(sample, q, signal, b); ctx = { text: p.text, scope: 'part' }; node.dataset.used = p.used.join(','); }
+    const signal = newAbort(); let ctx = bookContext(b, q); if (!ctx) { const p = await pickChapters(sample, q, signal, b); ctx = { text: p.text, scope: 'part' }; quoteScope = p.allowed; node.dataset.used = p.used.join(','); }
     const prev = chat.length ? chat[chat.length - 1] : null; let got = false;
-    const r = await sample(askPrompt(b, q, ctx, prev), { signal, modelTier: 'default', cache: false, onText: ({ text }) => { got = true; if (node.isConnected) fillAnswer(b, node, text, false); } });
+    const r = await sample(askPrompt(b, q, ctx, prev), { signal, modelTier: 'default', cache: false, onText: ({ text }) => { got = true; if (node.isConnected) fillAnswer(b, node, text, false, quoteScope); } });
     finish(r.text + (r.truncated ? L('\n\n（回答被截断）', '\n\n(answer truncated)') : ''), true);
   } catch (e) { const partial = e && e.text; A.innerHTML = (partial ? mdLite(partial) : '') + `<p class="note">${esc(errText(e))}</p>`; if (e && (e.code == 'not_granted' || e.code == 'sampling_disabled' || e.code == 'not_declared')) { sampleP = Promise.resolve(null); const d = document.createElement('div'); d.innerHTML = verifyQuotes(b, mdLite(localAnswer(b, q))).html; A.appendChild(d); } node.dataset.done = 'error'; }
   finally { busy = false; const s = $('#asend'); if (s) s.disabled = false; }
