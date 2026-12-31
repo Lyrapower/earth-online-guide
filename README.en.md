@@ -18,6 +18,8 @@ You have probably quoted one of these books. Here is the page it came from:
 
 If you would come back to it, a ⭐ helps the next reader find it.
 
+**Reproducible citation check (repository version).** “上善若水” with chapter 8 links to the passage; the same quote attributed to chapter 1, or a fabricated trailing character, is marked unverified. [Browser regression](test/citations.cjs). This checks the quote and chapter, not the interpretation.
+
 ## What is inside
 
 | Book | Text | English |
@@ -32,7 +34,7 @@ If you would come back to it, a ⭐ helps the next reader find it.
 
 - **Read** in English, Chinese, or both side by side. Tap **Aa** to change the text, size or paper.
 - **Listen** to the whole Tao Te Ching (75 minutes) and The Art of War (77 minutes) in English, over rain, a stream or wind, with a sleep timer.
-- **Ask a book** about a situation. It returns passages, and each quotation is checked against the text and links to its place.
+- **Ask a book** about a situation. It returns passages. Quotations are checked against the supplied text and cited chapter; only verified quotations link to the original. Unverified quotations are dashed.
 - **Offline.** The page opens without a network after the first visit, and every chapter you have listened to plays again.
 - **Private.** Your place in each book stays on your device.
 
